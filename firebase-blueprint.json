@@ -1,0 +1,473 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Student or teacher profile preferences and customizable dashboard widget layout.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "Firebase Auth UID of the user."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "User display name."
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Verified email address."
+        },
+        "classLevel": {
+          "type": "integer",
+          "description": "Selected class grade from 6 to 12."
+        },
+        "board": {
+          "type": "string",
+          "enum": ["CBSE", "ICSE", "State"],
+          "description": "Examination board preference."
+        },
+        "dashboardWidgets": {
+          "type": "array",
+          "description": "Ordered list of visible dashboard widget identifiers (max 6)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of profile creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update."
+        }
+      },
+      "required": ["uid", "displayName", "email", "classLevel", "board", "dashboardWidgets", "createdAt", "updatedAt"]
+    },
+    "CourseProgress": {
+      "title": "CourseProgress",
+      "description": "Per-student course chapter completion and mastery metrics for a given class.",
+      "type": "object",
+      "properties": {
+        "courseId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 64
+        },
+        "uid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "classLevel": {
+          "type": "integer"
+        },
+        "completedTopics": {
+          "type": "array"
+        },
+        "studyMinutes": {
+          "type": "integer"
+        },
+        "masteryPercent": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["courseId", "uid", "classLevel", "completedTopics", "studyMinutes", "masteryPercent", "createdAt", "updatedAt"]
+    },
+    "QuizAttempt": {
+      "title": "QuizAttempt",
+      "description": "Recorded score for a student's board practice quiz attempt.",
+      "type": "object",
+      "properties": {
+        "attemptId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "uid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "quizId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "quizTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "classLevel": {
+          "type": "integer"
+        },
+        "score": {
+          "type": "integer"
+        },
+        "totalQuestions": {
+          "type": "integer"
+        },
+        "correctCount": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["attemptId", "uid", "quizId", "quizTitle", "classLevel", "score", "totalQuestions", "correctCount", "createdAt"]
+    },
+    "AssignmentSubmission": {
+      "title": "AssignmentSubmission",
+      "description": "Student completion status and self-notes for a mathematics assignment.",
+      "type": "object",
+      "properties": {
+        "assignmentId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "uid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "status": {
+          "type": "string",
+          "enum": ["in_progress", "completed"]
+        },
+        "studentNotes": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["assignmentId", "uid", "status", "studentNotes", "createdAt", "updatedAt"]
+    },
+    "TeacherRequest": {
+      "title": "TeacherRequest",
+      "description": "Request submitted by a teacher (such as Ravi Jha) awaiting owner approval.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "qualification": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200
+        },
+        "classesTaught": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "declined"]
+        },
+        "reviewedBy": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "name", "email", "qualification", "classesTaught", "status", "reviewedBy", "createdAt", "updatedAt"]
+    },
+    "ApprovedTeacher": {
+      "title": "ApprovedTeacher",
+      "description": "Trusted teacher record created only by the app owner to authorize adding/removing notes, assignments, and quizzes.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "approvedBy": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "name", "email", "approvedBy", "createdAt"]
+    },
+    "StudyNote": {
+      "title": "StudyNote",
+      "description": "Mathematics study note for Classes 6-12 authored by an approved teacher or owner. Students can read and download only.",
+      "type": "object",
+      "properties": {
+        "noteId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 140
+        },
+        "classLevel": {
+          "type": "integer"
+        },
+        "topic": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 400
+        },
+        "content": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 15000
+        },
+        "formulas": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "authorId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "isPublished": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["noteId", "title", "classLevel", "topic", "summary", "content", "formulas", "authorId", "authorName", "isPublished", "createdAt", "updatedAt"]
+    },
+    "MathAssignment": {
+      "title": "MathAssignment",
+      "description": "Mathematics assignment for Classes 6-12 authored by an approved teacher or owner.",
+      "type": "object",
+      "properties": {
+        "assignmentId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 140
+        },
+        "classLevel": {
+          "type": "integer"
+        },
+        "topic": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["Foundation", "Standard", "Board Challenge"]
+        },
+        "dueDateLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "instructions": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 4000
+        },
+        "problems": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 12000
+        },
+        "authorId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "isPublished": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["assignmentId", "title", "classLevel", "topic", "difficulty", "dueDateLabel", "instructions", "problems", "authorId", "authorName", "isPublished", "createdAt", "updatedAt"]
+    },
+    "BoardQuiz": {
+      "title": "BoardQuiz",
+      "description": "Practice quiz for board exams (Classes 6-12) authored by an approved teacher or owner.",
+      "type": "object",
+      "properties": {
+        "quizId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 140
+        },
+        "classLevel": {
+          "type": "integer"
+        },
+        "topic": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "durationMinutes": {
+          "type": "integer"
+        },
+        "examTag": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "questions": {
+          "type": "array"
+        },
+        "authorId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "isPublished": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["quizId", "title", "classLevel", "topic", "durationMinutes", "examTag", "questions", "authorId", "authorName", "isPublished", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile and customizable dashboard layout isolated to owner or admin."
+    },
+    "/users/{userId}/progress/{courseId}": {
+      "schema": { "$ref": "#/entities/CourseProgress" },
+      "description": "Student chapter mastery and study time tracking per course."
+    },
+    "/users/{userId}/quizAttempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/QuizAttempt" },
+      "description": "Student practice quiz score history."
+    },
+    "/users/{userId}/assignmentSubmissions/{assignmentId}": {
+      "schema": { "$ref": "#/entities/AssignmentSubmission" },
+      "description": "Student assignment completion tracking."
+    },
+    "/teacherRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/TeacherRequest" },
+      "description": "Requests from teachers awaiting owner approval."
+    },
+    "/teachers/{teacherId}": {
+      "schema": { "$ref": "#/entities/ApprovedTeacher" },
+      "description": "Authorized teachers approved by the owner or co-founder."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/ApprovedTeacher" },
+      "description": "Elevated owner/co-founder admin record granted by primary co-founder."
+    },
+    "/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/StudyNote" },
+      "description": "Mathematics study notes for Classes 6-12."
+    },
+    "/assignments/{assignmentId}": {
+      "schema": { "$ref": "#/entities/MathAssignment" },
+      "description": "Mathematics assignments for Classes 6-12."
+    },
+    "/quizzes/{quizId}": {
+      "schema": { "$ref": "#/entities/BoardQuiz" },
+      "description": "Board exam mathematics practice quizzes for Classes 6-12."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "GanitSpark — Classes 6–12 Mathematics Studio",
+  "description": "Interactive mathematics learning platform for Classes 6–12 with Ravi Jha: study notes, assignments, board exam practice quizzes, and customizable course tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
