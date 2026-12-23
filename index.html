@@ -69,6 +69,70 @@
   <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-blue-600 selection:text-white">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
-  </body>
+      <!-- YAHAN SE NAYA NOTES SECTION SHURU -->
+    <div id="ganitspark-live-notes" style="max-width: 1000px; margin: 40px auto; padding: 25px; background: #ffffff; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); font-family: 'Plus Jakarta Sans', sans-serif; color: #0f172a;">
+        <h2 style="text-align: center; font-size: 24px; font-weight: 800; color: #1e3a8a; margin-bottom: 5px;">📚 Latest Uploaded Study Notes (PDF)</h2>
+        <p style="text-align: center; color: #64748b; font-size: 14px; margin-bottom: 20px;">Apni Class chunein aur Teacher dwara upload ki gayi PDFs dekhein ya download karein</p>
+
+        <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 25px;">
+            <button onclick="fetchClassNotes('Class 6')" class="gs-btn">Class 6</button>
+            <button onclick="fetchClassNotes('Class 7')" class="gs-btn">Class 7</button>
+            <button onclick="fetchClassNotes('Class 8')" class="gs-btn">Class 8</button>
+            <button onclick="fetchClassNotes('Class 9')" class="gs-btn">Class 9</button>
+            <button onclick="fetchClassNotes('Class 10')" class="gs-btn">Class 10</button>
+            <button onclick="fetchClassNotes('Class 11')" class="gs-btn">Class 11</button>
+            <button onclick="fetchClassNotes('Class 12')" class="gs-btn">Class 12</button>
+        </div>
+
+        <div id="gs-notes-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;"></div>
+    </div>
+
+    <style>
+        .gs-btn { padding: 8px 16px; border: 2px solid #2563eb; background: #eff6ff; color: #1d4ed8; border-radius: 99px; font-weight: 700; cursor: pointer; font-size: 14px; }
+        .gs-btn:hover { background: #2563eb; color: white; }
+        .gs-card { border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px; background: #f8fafc; }
+    </style>
+
+    <script src="https://jsdelivr.net"></script>
+    <script>
+        const gsSupabase = window.supabase.createClient(
+            'https://supabase.co',
+            'sb_publishable_dW8ZYzG15sSwMOROGrEMlg_pF4thFxM'
+        );
+
+        async function fetchClassNotes(cls) {
+            const grid = document.getElementById('gs-notes-grid');
+            grid.innerHTML = `<p style="text-align:center; width:100%;">⏳ ${cls} ke notes load ho rahe hain...</p>`;
+
+            const { data, error } = await gsSupabase
+                .from('study_notes')
+                .select('*')
+                .eq('class_name', cls)
+                .order('created_at', { ascending: false });
+
+            if (error) {
+                grid.innerHTML = `<p style="color:red; text-align:center;">Error: ${error.message}</p>`;
+                return;
+            }
+            if (!data || data.length === 0) {
+                grid.innerHTML = `<p style="text-align:center; width:100%; color:#64748b;">Abhi ${cls} ke liye koi PDF upload nahi hui hai.</p>`;
+                return;
+            }
+
+            grid.innerHTML = data.map(item => `
+                <div class="gs-card">
+                    <span style="background:#dbeafe; color:#1e40af; padding:3px 10px; border-radius:12px; font-size:12px; font-weight:700;">${item.class_name}</span>
+                    <h3 style="margin:10px 0; font-size:17px; font-weight:700; color:#0f172a;">${item.chapter_title}</h3>
+                    <div style="display:flex; gap:10px; margin-top:12px;">
+                        <a href="${item.pdf_url}" target="_blank" style="flex:1; text-align:center; padding:8px; background:#2563eb; color:white; text-decoration:none; border-radius:8px; font-size:13px; font-weight:600;">👁️ Read Note</a>
+                        <a href="${item.pdf_url}?download=" download="${item.chapter_title}.pdf" style="flex:1; text-align:center; padding:8px; background:#059669; color:white; text-decoration:none; border-radius:8px; font-size:13px; font-weight:600;">⬇️ Download</a>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => fetchClassNotes('Class 10'));
+    </script>
+</body>
 </html>
 
