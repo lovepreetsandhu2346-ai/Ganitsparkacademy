@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GanitSpark Academy - Teacher Portal</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #eef2f7; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
+        h2 { color: #0056b3; text-align: center; margin-bottom: 5px; }
+        p { text-align: center; color: #666; font-size: 14px; margin-top: 0; }
+        label { font-weight: bold; display: block; margin-top: 15px; }
+        input, select, button { width: 100%; padding: 10px; margin-top: 5px; border-radius: 6px; border: 1px solid #ccc; box-sizing: border-box; }
+        button { background: #0056b3; color: white; border: none; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 20px; }
+        button:hover { background: #004494; }
+        #status { margin-top: 15px; text-align: center; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>GanitSpark Academy</h2>
+    <p>Upload Study Notes (PDF)</p>
+
+    <label>Class Chunein:</label>
+    <select id="classSelect">
+        <option value="Class 6">Class 6</option>
+        <option value="Class 7">Class 7</option>
+        <option value="Class 8">Class 8</option>
+        <option value="Class 9">Class 9</option>
+        <option value="Class 10">Class 10</option>
+        <option value="Class 11">Class 11</option>
+        <option value="Class 12">Class 12</option>
+    </select>
+
+    <label>Chapter ka Naam:</label>
+    <input type="text" id="subjectName" placeholder="Jaise: Probability" />
+
+    <label>PDF File Chunein:</label>
+    <input type="file" id="pdfFile" accept="application/pdf" />
+
+    <button onclick="uploadSchoolPDF()">PDF Upload Karein</button>
+    <div id="status"></div>
+</div>
+
+<script src="https://jsdelivr.net"></script>
+<script>
+    const SUPABASE_URL = 'https://supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_dW8ZYzG15sSwMOROGrEMlg_pF4thFxM';
+    const BUCKET_NAME = 'school-notes';
+
+    async function uploadSchoolPDF() {
+        const statusDiv = document.getElementById('status');
+        try {
+            const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+            const className = document.getElementById('classSelect').value;
+            const chapterTitle = document.getElementById('subjectName').value.trim();
+            const file = document.getElementById('pdfFile').files[0];
+
+            if (!chapterTitle || !file) {
+                statusDiv.style.color = 'red';
+                statusDiv.innerText = 'Chapter ka naam aur PDF dono dalein!';
+                return;
+            }
+
+            statusDiv.style.color = 'blue';
+            statusDiv.innerText = 'Uploading... Kripya intezar karein.';
+
+            const cleanName = chapterTitle.replace(/[^a-zA-Z0-9]/g, '_');
+            const filePath = `${className.replace(' ', '-')}/${Date.now()}_${cleanName}.pdf`;
+
+            const { error: uploadError } = await supabaseClient.storage.from(BUCKET_NAME).upload(filePath, file, { contentType: 'application/pdf' });
+            if (uploadError) throw uploadError;
+
+            const { data: urlData } = supabaseClient.storage.from(BUCKET_NAME).getPublicUrl(filePath);
+
+            const { error: dbError } = await supabaseClient.from('study_notes').insert([
+                { class_name: className, chapter_title: chapterTitle, pdf_url: urlData.publicUrl }
+            ]);
+            if (dbError) throw dbError;
+
+            statusDiv.style.color = 'green';
+            statusDiv.innerText = '✅ PDF Upload aur Website par Publish ho gayi!';
+        } catch (err) {
+            statusDiv.style.color = 'red';
+            statusDiv.innerText = 'Error: ' + err.message;
+        }
+    }
+</script>
+</body>
+</html>
